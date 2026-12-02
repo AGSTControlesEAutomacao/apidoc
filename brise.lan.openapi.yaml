@@ -1817,6 +1817,51 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
+  /sensors/presence:
+    get:
+      tags:
+        - Sensores
+      summary: Sensor de Presença 🚩Adicionado
+      description: |
+        Retorna as leituras detalhadas e diagnósticos do sensor de presença (radar) do dispositivo, incluindo estado de alvo em movimento e estático, energia por gate, nível de luminosidade, informações do módulo e payload bruto.
+      operationId: getPresenceSensor
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Leituras atuais do sensor de presença.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PresenceSensorStatus"
+              examples:
+                exemplo_leitura:
+                  summary: Exemplo de leitura do sensor de presença
+                  value:
+                    detect_dist: 127
+                    firmware: "2.44.257917"
+                    light_level: 45
+                    mac: "BF:B0:19:6A:9E:41"
+                    moving:
+                      dist: 150
+                      energy: 0
+                      gates: [24, 15, 8, 7, 5, 10, 6, 5, 4]
+                    online: true
+                    presence_seconds: 5563
+                    raw_payload: [1, 170, 2, 150, 0, 0, 150, 0, 100, 127, 0, 8, 8, 24, 15, 8, 7, 5, 10, 6, 5, 4, 0, 0, 100, 47, 39, 16, 14, 16, 8, 45, 1, 85, 0, 248, 247, 246, 245, 0]
+                    static:
+                      dist: 150
+                      energy: 100
+                      gates: [0, 0, 100, 47, 39, 16, 14, 16, 8]
+                    target_state: 2
+                    timestamp: 8321457
+        "403":
+          description: O usuário autenticado não possui permissão para acessar.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /config:
     get:
       tags:
@@ -2720,6 +2765,90 @@ components:
           type: number
           description: "Rotação estimada em RPM a partir da vibração detectada."
           example: 0.0
+
+    PresenceTargetData:
+      type: object
+      description: |
+        Dados de distância e energia medidos pelo sensor de presença para um tipo de alvo (em movimento ou estático).
+      required:
+        - dist
+        - energy
+        - gates
+      properties:
+        dist:
+          type: integer
+          description: "Distância estimada até o alvo detectado (cm)."
+          example: 150
+        energy:
+          type: integer
+          description: "Energia do sinal detectado (0 a 100)."
+          example: 100
+        gates:
+          type: array
+          description: "Valores de energia aferidos em cada gate de distância."
+          items:
+            type: integer
+          example: [0, 0, 100, 47, 39, 16, 14, 16, 8]
+
+    PresenceSensorStatus:
+      type: object
+      description: |
+        Leituras detalhadas e diagnósticos do sensor de presença do dispositivo.
+      required:
+        - detect_dist
+        - firmware
+        - light_level
+        - mac
+        - moving
+        - online
+        - presence_seconds
+        - raw_payload
+        - static
+        - target_state
+        - timestamp
+      properties:
+        detect_dist:
+          type: integer
+          description: "Distância de detecção medida (cm)."
+          example: 127
+        firmware:
+          type: string
+          description: "Versão do firmware do sensor de presença."
+          example: "2.44.257917"
+        light_level:
+          type: integer
+          description: "Nível de luminosidade aferido pelo sensor."
+          example: 45
+        mac:
+          type: string
+          description: "Endereço MAC do módulo do sensor de presença."
+          example: "BF:B0:19:6A:9E:41"
+        moving:
+          $ref: "#/components/schemas/PresenceTargetData"
+        online:
+          type: boolean
+          description: "Indica se o sensor de presença está online e respondendo (true: online, false: offline)."
+          example: true
+        presence_seconds:
+          type: integer
+          description: "Tempo em segundos no estado atual de presença."
+          example: 5563
+        raw_payload:
+          type: array
+          description: "Bytes brutos do último frame recebido do sensor."
+          items:
+            type: integer
+          example: [1, 170, 2, 150, 0, 0, 150, 0, 100, 127, 0, 8, 8, 24, 15, 8, 7, 5, 10, 6, 5, 4, 0, 0, 100, 47, 39, 16, 14, 16, 8, 45, 1, 85, 0, 248, 247, 246, 245, 0]
+        static:
+          $ref: "#/components/schemas/PresenceTargetData"
+        target_state:
+          type: integer
+          description: "Estado atual do alvo detectado (0: nenhum alvo, 1: em movimento, 2: estático, 3: movimento e estático)."
+          example: 2
+        timestamp:
+          type: integer
+          description: "Carimbo de tempo da última leitura registrada pelo sensor."
+          example: 8321457
 
     DevicePing:
       type: object
