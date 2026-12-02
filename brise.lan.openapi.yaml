@@ -1742,6 +1742,81 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
+  /sensors/vibration:
+    get:
+      tags:
+        - Sensores
+      summary: Sensor de Vibração 🚩Adicionado
+      description: |
+        Retorna as leituras atuais e o estado de detecção do sensor de vibração do dispositivo.
+      operationId: getVibrationSensor
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Leituras atuais do sensor de vibração.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VibrationSensorStatus"
+              examples:
+                exemplo_leitura:
+                  summary: Exemplo de leitura do sensor de vibração
+                  value:
+                    machine_on: false
+                    rms: 5.255949020385742
+                    rpm: 0.0
+        "403":
+          description: O usuário autenticado não possui permissão para acessar.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+    post:
+      tags:
+        - Sensores
+      summary: Configura Sensor de Vibração 🚩Adicionado
+      description: |
+        Altera os parâmetros de configuração e detecção do sensor de vibração do dispositivo.
+      operationId: updateVibrationSensor
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VibrationSensorConfig"
+            examples:
+              configuracao:
+                summary: Exemplo de configuração do limiar RMS
+                value:
+                  rms_threshold: 6.0
+      responses:
+        "200":
+          description: Parâmetros do sensor de vibração atualizados com sucesso.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+        "400":
+          description: Requisição inválida.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Acesso negado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /config:
     get:
       tags:
@@ -2613,6 +2688,38 @@ components:
           type: number
           description: "Tensão medida no divisor resistivo do sensor de temperatura (mV)."
           example: 1646.0
+
+    VibrationSensorConfig:
+      type: object
+      description: |
+        Parâmetros de configuração do sensor de vibração.
+      properties:
+        rms_threshold:
+          type: number
+          description: "Limiar de vibração RMS utilizado para determinar se a máquina está ligada."
+          example: 6.0
+
+    VibrationSensorStatus:
+      type: object
+      description: |
+        Leituras e estado de detecção do sensor de vibração do dispositivo.
+      required:
+        - machine_on
+        - rms
+        - rpm
+      properties:
+        machine_on:
+          type: boolean
+          description: "Indica se a máquina encontra-se ligada com base na detecção de vibração (true: ligada, false: desligada)."
+          example: false
+        rms:
+          type: number
+          description: "Valor RMS (Root Mean Square) atual da vibração medida."
+          example: 5.255949020385742
+        rpm:
+          type: number
+          description: "Rotação estimada em RPM a partir da vibração detectada."
+          example: 0.0
 
     DevicePing:
       type: object
